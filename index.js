@@ -297,6 +297,51 @@ app.get("/admin/transactions", async (req, res) => {
   res.send(transactions);
 });
 
+// ------------------- Dashboard Statistics APIs -------------------
+
+// Customer Dashboard
+app.get("/customer/dashboard/:customerId", async (req, res) => {
+  const customerId = req.params.customerId;
+
+  const total = await appointmentsCollection.countDocuments({
+    customerId,
+  });
+
+  const pending = await appointmentsCollection.countDocuments({
+    customerId,
+    status: "pending",
+  });
+
+  const confirmed = await appointmentsCollection.countDocuments({
+    customerId,
+    status: "confirmed",
+  });
+
+  res.send({ total, pending, confirmed });
+});
+
+// Admin Dashboard
+app.get("/admin/dashboard", async (req, res) => {
+  const services = await servicesCollection.countDocuments();
+
+  const customers = await usersCollection.countDocuments({
+    role: "customer",
+  });
+
+  const appointments = await appointmentsCollection.countDocuments();
+
+  const pending = await appointmentsCollection.countDocuments({
+    status: "pending",
+  });
+
+  res.send({
+    services,
+    customers,
+    appointments,
+    pending,
+  });
+});
+
 // Basic API
 app.get("/", (req, res) => {
   res.send("Salon Booking Server is Running!");
