@@ -117,7 +117,7 @@ app.patch("/admin/services/:id/status", async (req, res) => {
 
 // ----------------------------- Appointment Management APIs -----------------------------
 
-// ------------------- Customer Appointment API -------------------
+// -------------------  Customer Appointment API -------------------
 // Create appointment
 app.post("/appointments", async (req, res) => {
   const {
@@ -179,6 +179,38 @@ app.patch("/appointments/:id/cancel", async (req, res) => {
   res.send({ message: "Appointment cancelled" });
 });
 
+// ------------------- Admin Appointment API -------------------
+// Get all appointments
+app.get("/admin/appointments", async (req, res) => {
+  const appointments = await appointmentsCollection.find().toArray();
+  res.send(appointments);
+});
+
+// Confirm appointment
+app.patch("/admin/appointments/:id/confirm", async (req, res) => {
+  await appointmentsCollection.updateOne(
+    {
+      _id: new ObjectId(req.params.id),
+      status: "pending",
+    },
+    { $set: { status: "confirmed" } }
+  );
+
+  res.send({ message: "Appointment confirmed" });
+});
+
+// Cancel appointment
+app.patch("/admin/appointments/:id/cancel", async (req, res) => {
+  await appointmentsCollection.updateOne(
+    {
+      _id: new ObjectId(req.params.id),
+      status: { $in: ["pending", "confirmed"] },
+    },
+    { $set: { status: "cancelled" } }
+  );
+
+  res.send({ message: "Appointment cancelled" });
+});
 
 
 // Basic API
