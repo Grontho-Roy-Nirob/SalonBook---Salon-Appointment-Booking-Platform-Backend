@@ -115,6 +115,72 @@ app.patch("/admin/services/:id/status", async (req, res) => {
   res.send({ message: "Service status updated" });
 });
 
+// ----------------------------- Appointment Management APIs -----------------------------
+
+// ------------------- Customer Appointment API -------------------
+// Create appointment
+app.post("/appointments", async (req, res) => {
+  const {
+    serviceId,
+    customerId,
+    appointmentDate,
+    timeSlot,
+    message,
+  } = req.body;
+
+  const service = await servicesCollection.findOne({
+    _id: new ObjectId(serviceId),
+    status: "active",
+  });
+
+  if (!service) {
+    return res.status(404).send({ message: "Service not found" });
+  }
+
+  const appointment = {
+    serviceId,
+    customerId,
+    appointmentDate,
+    timeSlot,
+    message: message || "",
+    servicePrice: service.price,
+    status: "pending",
+    paymentStatus: "unpaid",
+    createdAt: new Date(),
+  };
+
+  const result = await appointmentsCollection.insertOne(appointment);
+
+  res.send({
+    message: "Appointment created successfully",
+    insertedId: result.insertedId,
+  });
+});
+
+// Get customer appointments
+app.get("/appointments/my/:customerId", async (req, res) => {
+  const appointments = await appointmentsCollection
+    .find({ customerId: req.params.customerId })
+    .toArray();
+
+  res.send(appointments);
+});
+
+// Cancel appointment
+app.patch("/appointments/:id/cancel", async (req, res) => {
+  await appointmentsCollection.updateOne(
+    {
+      _id: new ObjectId(req.params.id),
+      status: "pending",
+    },
+    { $set: { status: "cancelled" } }
+  );
+
+  res.send({ message: "Appointment cancelled" });
+});
+
+
+
 // Basic API
 app.get("/", (req, res) => {
   res.send("Salon Booking Server is Running!");
