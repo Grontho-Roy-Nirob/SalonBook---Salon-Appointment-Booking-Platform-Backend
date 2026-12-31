@@ -279,6 +279,23 @@ app.patch("/admin/users/:id/unblock", async (req, res) => {
   res.send({ message: "Customer unblocked successfully" });
 });
 
+// ------------------- Stripe Transaction Management APIs -------------------
+
+// Customer: Get own transactions
+app.get("/transactions/my/:customerId", async (req, res) => {
+  const transactions = await transactionsCollection
+    .find({ customerId: req.params.customerId })
+    .toArray();
+
+  res.send(transactions);
+});
+
+// Admin: Get all transactions
+app.get("/admin/transactions", async (req, res) => {
+  const transactions = await transactionsCollection.find().toArray();
+
+  res.send(transactions);
+});
 
 // Basic API
 app.get("/", (req, res) => {
