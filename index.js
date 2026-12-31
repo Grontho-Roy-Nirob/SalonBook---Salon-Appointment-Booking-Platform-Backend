@@ -212,6 +212,73 @@ app.patch("/admin/appointments/:id/cancel", async (req, res) => {
   res.send({ message: "Appointment cancelled" });
 });
 
+// ------------------- User Profile Management APIs -------------------
+
+// Get own profile
+app.get("/profile/:userId", async (req, res) => {
+  const user = await usersCollection.findOne({
+    _id: new ObjectId(req.params.userId),
+  });
+
+  res.send(user);
+});
+
+// Update own profile
+app.patch("/profile/:userId", async (req, res) => {
+  const { name, image } = req.body;
+
+  await usersCollection.updateOne(
+    { _id: new ObjectId(req.params.userId) },
+    {
+      $set: {
+        name,
+        image,
+      },
+    }
+  );
+
+  res.send({ message: "Profile updated successfully" });
+});
+
+// Admin: Get all customers
+app.get("/admin/users", async (req, res) => {
+  const users = await usersCollection
+    .find({ role: "customer" })
+    .toArray();
+
+  res.send(users);
+});
+
+// Admin: Block customer
+app.patch("/admin/users/:id/block", async (req, res) => {
+  await usersCollection.updateOne(
+    {
+      _id: new ObjectId(req.params.id),
+      role: "customer",
+    },
+    {
+      $set: { isBlocked: true },
+    }
+  );
+
+  res.send({ message: "Customer blocked successfully" });
+});
+
+// Admin: Unblock customer
+app.patch("/admin/users/:id/unblock", async (req, res) => {
+  await usersCollection.updateOne(
+    {
+      _id: new ObjectId(req.params.id),
+      role: "customer",
+    },
+    {
+      $set: { isBlocked: false },
+    }
+  );
+
+  res.send({ message: "Customer unblocked successfully" });
+});
+
 
 // Basic API
 app.get("/", (req, res) => {
