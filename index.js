@@ -30,7 +30,7 @@ const transactionsCollection = db.collection("transactions");
 app.use(cors());
 app.use(express.json());
 
-// --------- Service Management APIs (CRUD Operations with Admin Authentication & Authorization)------
+// --------------------- Service Management APIs ---------------------------
 
 // Get all active services
 app.get("/services", async (req, res) => {
@@ -116,9 +116,8 @@ app.patch("/admin/services/:id/status", async (req, res) => {
   res.send({ message: "Service status updated" });
 });
 
-// ----------------------------- Appointment Management APIs -----------------------------
-
 // -------------------  Customer Appointment API -------------------
+
 // Create appointment
 app.post("/appointments", async (req, res) => {
   const {
@@ -181,6 +180,7 @@ app.patch("/appointments/:id/cancel", async (req, res) => {
 });
 
 // ------------------- Admin Appointment API -------------------
+
 // Get all appointments
 app.get("/admin/appointments", async (req, res) => {
   const appointments = await appointmentsCollection.find().toArray();
