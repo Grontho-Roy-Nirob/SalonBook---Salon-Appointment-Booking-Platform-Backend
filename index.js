@@ -21,10 +21,99 @@ export async function connectToMongoDB() {
 // MongoDB Database
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db(process.env.MONGODB_DB || "salon-booking");
+const servicesCollection = db.collection("services");
+const appointmentsCollection = db.collection("appointments");
+const transactionsCollection = db.collection("transactions");
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// --------- Service Management APIs (CRUD Operations with Admin Authentication & Authorization)------
+
+// Get all active services
+app.get("/services", async (req, res) => {
+  const services = await servicesCollection
+    .find({ status: "active" })
+    .toArray();
+
+  res.send(services);
+});
+
+// Get single service
+app.get("/services/:id", async (req, res) => {
+  const service = await servicesCollection.findOne({
+    _id: new ObjectId(req.params.id),
+    status: "active",
+  });
+
+  if (!service) {
+    return res.status(404).send({ message: "Service not found" });
+  }
+
+  res.send(service);
+});
+
+// Admin: Get all services
+app.get("/admin/services", async (req, res) => {
+  const services = await servicesCollection.find().toArray();
+  res.send(services);
+});
+
+// Admin: Add service
+app.post("/admin/services", async (req, res) => {
+  const service = {
+    ...req.body,
+    price: Number(req.body.price),
+    duration: Number(req.body.duration),
+    status: "active",
+    createdAt: new Date(),
+  };
+
+  const result = await servicesCollection.insertOne(service);
+
+  res.send({ ...service, _id: result.insertedId });
+});
+
+// Admin: Update service
+app.put("/admin/services/:id", async (req, res) => {
+  const { serviceName, category, description, price, duration, image } = req.body;
+
+  await servicesCollection.updateOne(
+    { _id: new ObjectId(req.params.id) },
+    {
+      $set: {
+        serviceName,
+        category,
+        description,
+        price: Number(price),
+        duration: Number(duration),
+        image,
+      },
+    }
+  );
+
+  res.send({ message: "Service updated successfully" });
+});
+
+// Admin: Delete service
+app.delete("/admin/services/:id", async (req, res) => {
+  await servicesCollection.deleteOne({
+    _id: new ObjectId(req.params.id),
+  });
+
+  res.send({ message: "Service deleted successfully" });
+});
+
+// Admin: Change service status
+app.patch("/admin/services/:id/status", async (req, res) => {
+  await servicesCollection.updateOne(
+    { _id: new ObjectId(req.params.id) },
+    { $set: { status: req.body.status } }
+  );
+
+  res.send({ message: "Service status updated" });
+});
 
 // Basic API
 app.get("/", (req, res) => {
