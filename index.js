@@ -21,6 +21,7 @@ export async function connectToMongoDB() {
 // MongoDB Database
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db(process.env.MONGODB_DB || "salon-booking");
+const usersCollection = db.collection("user");
 const servicesCollection = db.collection("services");
 const appointmentsCollection = db.collection("appointments");
 const transactionsCollection = db.collection("transactions");
