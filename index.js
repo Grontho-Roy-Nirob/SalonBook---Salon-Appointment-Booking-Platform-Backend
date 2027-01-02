@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -215,7 +215,7 @@ app.patch("/admin/appointments/:id/cancel", async (req, res) => {
 
 // ------------------- User Profile Management APIs -------------------
 
-// Get own profile
+// Get own profile => Applied
 app.get("/profile/:userId", async (req, res) => {
   const user = await usersCollection.findOne({
     _id: new ObjectId(req.params.userId),
@@ -224,22 +224,30 @@ app.get("/profile/:userId", async (req, res) => {
   res.send(user);
 });
 
-// Update own profile
+// Update own profile => Applied
 app.patch("/profile/:userId", async (req, res) => {
-  const { name, image } = req.body;
+  const { name, email, phone, image } = req.body;
 
-  await usersCollection.updateOne(
-    { _id: new ObjectId(req.params.userId) },
-    {
-      $set: {
-        name,
-        image,
-      },
-    }
-  );
+  try {
+    await usersCollection.updateOne(
+      { _id: new ObjectId(req.params.userId) },
+      {
+        $set: {
+          name,
+          email,
+          phone,
+          image,
+        },
+      }
+    );
 
-  res.send({ message: "Profile updated successfully" });
+    res.send({ message: "Profile updated successfully" });
+  } catch (error) {
+    console.error("Profile update error:", error);
+    res.status(500).send({ message: "Failed to update profile" });
+  }
 });
+
 
 // Admin: Get all customers
 app.get("/admin/users", async (req, res) => {
